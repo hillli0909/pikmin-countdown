@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>皮克敏蘑菇倒數器</title>
+    <style>
+        body { font-family: sans-serif; background: #e8f5e9; color: #2e7d32; padding: 20px; text-align: center; }
+        .container { max-width: 500px; margin: 0 auto; background: white; padding: 20px; border-radius: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        button { background: #4caf50; color: white; border: none; padding: 10px 20px; border-radius: 20px; cursor: pointer; font-size: 16px; font-weight: bold; }
+        button:hover { background: #45a049; }
+        .mushroom-card { background: #f1f8e9; border: 2px solid #c8e6c9; border-radius: 10px; padding: 15px; margin-top: 15px; display: flex; justify-content: space-between; align-items: center; }
+        .time { font-size: 20px; font-weight: bold; color: #d32f2f; }
+        .delete-btn { background: #e53935; padding: 5px 10px; font-size: 12px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>🍄 皮克敏蘑菇倒數監控</h2>
+    <button onclick="addMushroom()">＋ 新增蘑菇</button>
+    <div id="list"></div>
+</div>
+
+<script>
+    let mushrooms = JSON.parse(localStorage.getItem('mushrooms')) || [];
+
+    function save() {
+        localStorage.setItem('mushrooms', JSON.stringify(mushrooms));
+    }
+
+    function addMushroom() {
+        let name = prompt("輸入蘑菇名稱/地點 (例如: 公園大紅菇):") || "未知蘑菇";
+        let mins = parseInt(prompt("仲有幾多分鐘打完？ (例如: 120):")) || 0;
+        if (mins <= 0) return;
+
+        let endTime = Date.now() + (mins * 60 * 1000);
+        mushrooms.push({ id: Date.now(), name: name, endTime: endTime });
+        save();
+        render();
+    }
+
+    function deleteMush(id) {
+        mushrooms = mushrooms.filter(m => m.id !== id);
+        save();
+        render();
+    }
+
+    function render() {
+        let listHtml = '';
+        mushrooms.forEach(m => {
+            let remain = Math.round((m.endTime - Date.now()) / 1000);
+            let timeStr = "已完結";
+            
+            if (remain > 0) {
+                let h = Math.floor(remain / 3600);
+                let min = Math.floor((remain % 3600) / 60);
+                let sec = remain % 60;
+                timeStr = `${h}小時 ${min}分 ${sec}秒`;
+            }
+
+            listHtml += `
+                <div class="mushroom-card">
+                    <div><strong>${m.name}</strong></div>
+                    <div class="time">${timeStr}</div>
+                    <button class="delete-btn" onclick="deleteMush(${m.id})">刪除</button>
+                </div>
+            `;
+        });
+        document.getElementById('list').innerHTML = listHtml;
+    }
+
+    // 每秒更新一次畫面
+    setInterval(render, 1000);
+    render();
+</script>
+
+</body>
+</html>
